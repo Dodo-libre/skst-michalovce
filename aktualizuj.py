@@ -71,7 +71,8 @@ class Portal(HTMLParser):
         if tag in ('h2','h3') and text: self.headings.append(text)
         m=re.fullmatch(r'po (\d+)\.\s*kole',text,re.I)
         if m and tag!='option': self.table_rounds.append(int(m[1]))
-        if 'card__table__body' in classes and 'card__table__pos' in fields:
+        # Záhlavie má rovnakú triedu, ale chýba mu číselné poradie.
+        if 'card__table__body' in classes and re.fullmatch(r'\d+\.?', fields.get('card__table__pos','')):
             item=record([fields['card__table__'+key] for key in COLS])
             self.rows.append(item)
         if 'mtchrnd' in classes:
@@ -142,6 +143,7 @@ def fetch(data):
         page=Portal()
         page.feed(read_url(url))
         page.close()
+        print('Zdroj', len(pages)+1, '– družstvá:',len(page.rows),'zápasy:',len(page.matches))
         pages.append(page)
     return pages
 
